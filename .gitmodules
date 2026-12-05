@@ -1,3 +1,0 @@
-[submodule "client/native/dependencies/imgui"]
-	path = client/native/dependencies/imgui
-	url = https://github.com/ocornut/imgui.git
