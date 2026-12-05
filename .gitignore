@@ -1,0 +1,8 @@
+# client
+/client/target/*
+/client/.idea/*
+
+# mod
+/mod/obj/*
+/mod/Localization/*
+/mod/Properties/*
