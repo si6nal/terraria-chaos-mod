@@ -117,6 +117,10 @@ extern "C" void gui_init_imgui() {
     style.FontScaleDpi = g_scale_factor;
     style.WindowBorderSize = 0.0f;
 
+    // prevent the "imgui.ini" file being created
+    ImGuiIO& io = ImGui::GetIO();
+    io.IniFilename = nullptr;
+
     // setup backends
     ImGui_ImplWin32_Init(g_hwnd);
     ImGui_ImplDX11_Init(gp_d3d_dev, gp_d3d_dev_ctx);
