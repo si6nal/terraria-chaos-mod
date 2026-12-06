@@ -1,4 +1,6 @@
+// gui definitions and settings used in gui
 #include "gui.hpp"
+#include "settings.hpp"
 
 // imgui
 #include "dependencies/imgui/imgui.h"
@@ -23,13 +25,6 @@ static bool g_gui_running = true;
 static bool g_swap_chain_occluded = false;
 static int g_resize_width = 0;
 static int g_resize_height = 0;
-
-// shared setting data
-extern "C" {
-    char twitch_channel_name[MAX_PATH] = { 0 };
-    //char twitch_api_token[MAX_PATH] = { 0 };
-    bool connect_to_twitch = false;
-}
 
 // forward declarations
 LRESULT WINAPI wnd_proc(HWND, UINT, WPARAM, LPARAM);

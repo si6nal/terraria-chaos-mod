@@ -12,8 +12,4 @@ extern "C" {
     bool gui_begin_frame();
     void gui_end_frame();
     void gui_draw();
-
-    extern char twitch_channel_name[MAX_PATH];
-    //extern char twitch_api_token[MAX_PATH];
-    extern bool connect_to_twitch;
 }
