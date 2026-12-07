@@ -1,3 +1,5 @@
+mod events;
+
 use std::ffi::{c_char, CStr};
 use std::io::Write;
 use std::fs::OpenOptions;
@@ -6,6 +8,7 @@ use std::time::Instant;
 use twitch_irc::{ClientConfig, SecureTCPTransport, TwitchIRCClient};
 use twitch_irc::login::StaticLoginCredentials;
 use twitch_irc::message::ServerMessage::Privmsg;
+use crate::events::Event;
 
 unsafe extern "C" {
     fn gui_init() -> bool;
@@ -60,6 +63,9 @@ pub async fn main() {
     // create timer variable for handling vote time
     let mut vote_time_start = Instant::now();
 
+    // choose random events to prevent error strings being displayed
+    Event::update_vote_selection();
+
     unsafe {
         if !gui_init() {
             return;
@@ -92,6 +98,7 @@ pub async fn main() {
             // reset voting if the voting period has passed
             if vote_time_start.elapsed().as_secs() > voting_time as u64 {
                 println!("voting time has concluded, resetting.");
+                Event::update_vote_selection();
                 event_votes[0] = 0;
                 event_votes[1] = 0;
                 event_votes[2] = 0;

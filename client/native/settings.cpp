@@ -8,4 +8,5 @@ extern "C" {
     // voting settings
     int voting_time = 90;
     int event_votes[4] = { 0 };
+    int event_ids[4] = { 0 };
 }

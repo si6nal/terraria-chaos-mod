@@ -16,6 +16,7 @@ fn main() {
         .include("native/dependencies/imgui")
         .file("native/gui.cpp")
         .file("native/settings.cpp")
+        .file("native/events.cpp")
         .file("native/dependencies/imgui/imgui.cpp")
         .file("native/dependencies/imgui/imgui_draw.cpp")
         .file("native/dependencies/imgui/imgui_widgets.cpp")

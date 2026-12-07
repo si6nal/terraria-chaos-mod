@@ -1,6 +1,7 @@
 // gui definitions and settings used in gui
 #include "gui.hpp"
 #include "settings.hpp"
+#include "events.hpp"
 
 // imgui
 #include "dependencies/imgui/imgui.h"
@@ -357,10 +358,10 @@ extern "C" void gui_draw() {
         // handle selected tab
         switch (selected_tab) {
             case 0: /* votes */ {
-                ImGui::Text("Event 1: %d", event_votes[0]);
-                ImGui::Text("Event 2: %d", event_votes[1]);
-                ImGui::Text("Event 3: %d", event_votes[2]);
-                ImGui::Text("Event 4: %d", event_votes[3]);
+                ImGui::Text("%s: %d", get_event_name(event_ids[0]), event_votes[0]);
+                ImGui::Text("%s: %d", get_event_name(event_ids[1]), event_votes[1]);
+                ImGui::Text("%s: %d", get_event_name(event_ids[2]), event_votes[2]);
+                ImGui::Text("%s: %d", get_event_name(event_ids[3]), event_votes[3]);
             } break;
             case 1: /* events */ {
                 if (enable_dev_events) {

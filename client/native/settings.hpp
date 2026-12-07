@@ -10,4 +10,5 @@ extern "C" {
     // voting settings
     extern int voting_time; // in seconds
     extern int event_votes[4];
+    extern int event_ids[4];
 }
