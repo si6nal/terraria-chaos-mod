@@ -336,13 +336,18 @@ extern "C" void gui_draw() {
     if (ImGui::Begin("##tcm_window", nullptr, flags)) {
         // begin tcm_tabs
         if (ImGui::BeginTabBar("##tcm_tabs")) {
-            if (ImGui::BeginTabItem("Events")) {
+            if (ImGui::BeginTabItem("Votes")) {
                 selected_tab = 0;
                 ImGui::EndTabItem();
             }
 
-            if (ImGui::BeginTabItem("Settings")) {
+            if (ImGui::BeginTabItem("Events")) {
                 selected_tab = 1;
+                ImGui::EndTabItem();
+            }
+
+            if (ImGui::BeginTabItem("Settings")) {
+                selected_tab = 2;
                 ImGui::EndTabItem();
             }
             
@@ -351,18 +356,27 @@ extern "C" void gui_draw() {
 
         // handle selected tab
         switch (selected_tab) {
-            case 0: /* events */ {
+            case 0: /* votes */ {
+                ImGui::Text("Event 1: %d", event_votes[0]);
+                ImGui::Text("Event 2: %d", event_votes[1]);
+                ImGui::Text("Event 3: %d", event_votes[2]);
+                ImGui::Text("Event 4: %d", event_votes[3]);
+            } break;
+            case 1: /* events */ {
                 if (enable_dev_events) {
                     ImGui::Checkbox("Immune", &dev_event_immune);
                 }
             } break;
-            case 1: /* settings */ {
+            case 2: /* settings */ {
                 // twitch connection settings
                 ImGui::InputText("Twitch channel name", twitch_channel_name, MAX_PATH);
                 //ImGui::InputText("Twitch API token", twitch_api_token, MAX_PATH, ImGuiInputTextFlags_Password);
                 if (ImGui::Button("Connect to channel")) {
                     connect_to_twitch = true;
                 }
+
+                // voting settings
+                ImGui::SliderInt("Voting time", &voting_time, 30, 180, "%d sec");
 
                 // developer settings
                 ImGui::Checkbox("Show developer options", &enable_dev_options);
