@@ -61,13 +61,17 @@ namespace terrariachaosmod
             try
             {
                 while (!token.IsCancellationRequested) {
+                    // try to read the message
                     string? msg = await pipeReader!.ReadLineAsync();
+
+                    // check if the message is null, when the client closes this happens
                     if (msg == null)
                     {
                         ModContent.GetInstance<terrariachaosmod>().Logger.Info("Client disconnected (null message).");
                         break;
                     }
 
+                    // enqueue message
                     messages.Enqueue(msg);
                 }
             } 
