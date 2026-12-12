@@ -12,44 +12,30 @@ namespace terrariachaosmod
 	// Please read https://github.com/tModLoader/tModLoader/wiki/Basic-tModLoader-Modding-Guide#mod-skeleton-contents for more information about the various files in a mod.
 	public class terrariachaosmod : Mod
 	{
-		private NamedPipeServerStream? pipeServer;
-		private StreamReader? pipeReader;
-		private StreamWriter? pipeWriter;
-
 		public override void Load()
 		{
-			// create pipe server
-			pipeServer = new NamedPipeServerStream(
-				"terraria-chaos-mod", 
-				PipeDirection.InOut, 
-				1, 
-				PipeTransmissionMode.Byte, 
-				PipeOptions.Asynchronous
-			);
-
-			// wait for the client to connect
-			ModContent.GetInstance<terrariachaosmod>().Logger.Info("Waiting for chaos mod client connection.");
-			pipeServer.WaitForConnection();
-			ModContent.GetInstance<terrariachaosmod>().Logger.Info("Chaos mod client connected.");
-
-			// create a reader for the pipe
-			// the client will control the events so a writer isn't needed
-			pipeReader = new StreamReader(pipeServer, Encoding.UTF8);
-
-			// get the connect message from the client
-			string? connectMsg = pipeReader.ReadLine();
-			if (connectMsg == null)
-			{
-				ModContent.GetInstance<terrariachaosmod>().Logger.Error("Failed to receive connection message from client.");
-				Unload();
-			}
-
-			ModContent.GetInstance<terrariachaosmod>().Logger.Info("Received connection message from client: " + connectMsg);
+			// start pipe server
+			_ = StartPipeServer();
 		}
 
 		public override void Unload()
 		{
-			pipeServer.Close();
+			// clean up pipe server
+			ModSystemHooks.pipe.Close();
+		}
+
+		private async Task StartPipeServer()
+		{
+			try
+			{
+				// start pipe server
+				await ModSystemHooks.pipe.StartPipeServer();
+				ModContent.GetInstance<terrariachaosmod>().Logger.Error("Client disconnected (Task).");
+			}
+			catch (Exception e)
+			{
+				ModContent.GetInstance<terrariachaosmod>().Logger.Error("Pipe exception: " + e.Message);
+			}
 		}
 	}
 }

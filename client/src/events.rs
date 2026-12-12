@@ -64,7 +64,7 @@ impl Event {
         for event in events {
             unsafe {
                 event_ids[cur_event_idx] = event.get_id();
-                println!("{} -> {}", cur_event_idx, event.get_id());
+                //println!("{} -> {}", cur_event_idx, event.get_id());
             }
 
             // increment counter

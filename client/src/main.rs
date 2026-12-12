@@ -1,9 +1,9 @@
 mod events;
 
 use std::ffi::{c_char, CStr};
-use std::io::Write;
-use std::fs::OpenOptions;
-use std::io::{BufReader, BufWriter};
+use std::fs::{File, OpenOptions};
+use std::io::{BufReader, BufWriter, Write};
+use std::ptr::null;
 use std::time::Instant;
 use twitch_irc::{ClientConfig, SecureTCPTransport, TwitchIRCClient};
 use twitch_irc::login::StaticLoginCredentials;
@@ -66,6 +66,10 @@ pub async fn main() {
     // choose random events to prevent error strings being displayed
     Event::update_vote_selection();
 
+    // pipe communication variables
+    let mut connected_to_pipe = false;
+    let mut pipe_writer: Option<File> = None;
+
     unsafe {
         if !gui_init() {
             return;
@@ -95,14 +99,59 @@ pub async fn main() {
                 connect_to_twitch = false;
             }
 
+            // try to connect to pipe if not connected
+            if !connected_to_pipe {
+                //println!("connecting to pipe...");
+                match OpenOptions::new()
+                    .read(true)
+                    .write(true)
+                    .open(r"\\.\pipe\terraria-chaos-mod") {
+                    Ok(mut pipe_client) => {
+                        // send connection message to the mod
+                        writeln!(pipe_client, "connected").unwrap();
+                        pipe_client.flush().unwrap();
+                        println!("sent connect message.");
+
+                        // update pipe variables
+                        pipe_writer = Some(pipe_client);
+                        connected_to_pipe = true;
+                    },
+                    Err(_) => { } // silently fail
+                }
+            }
+
             // reset voting if the voting period has passed
             if vote_time_start.elapsed().as_secs() > voting_time as u64 {
+                // send message to pipe server with the event id to start the event
+                match pipe_writer {
+                    Some(ref mut pipe_writer) => {
+                        // get the event with the most amount of votes, select a random event if there isn't any votes
+                        let votes = [event_votes[0], event_votes[1], event_votes[2], event_votes[3]];
+                        let (selected_event, _) = votes.
+                            iter().
+                            enumerate().
+                            max_by_key(|&(_, v)| v).
+                            unwrap_or((rand::random_range(0..4), &i32::default()));
+
+                        // send event id to the mod to start the event
+                        writeln!(pipe_writer, "{}", selected_event).unwrap();
+                        let _ = pipe_writer.flush();
+                        println!("sent vote selection: {}", selected_event);
+                    },
+                    None => println!("ignoring event, not connected to pipe.")
+                }
+
+                // print resetting message
                 println!("voting time has concluded, resetting.");
+
+                // update vote selection & reset vote counts
                 Event::update_vote_selection();
                 event_votes[0] = 0;
                 event_votes[1] = 0;
                 event_votes[2] = 0;
                 event_votes[3] = 0;
+
+                // update vote start time
                 vote_time_start = Instant::now();
             }
 
@@ -113,18 +162,4 @@ pub async fn main() {
         gui_shutdown_imgui();
         gui_shutdown();
     }
-
-    /*let pipe_client = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .open(r"\\.\pipe\terraria-chaos-mod")
-        .unwrap();
-    println!("connected to mod.");
-    let mut reader = BufReader::new(pipe_client.try_clone().unwrap());
-    let mut writer = pipe_client;
-
-    // send connection message
-    writeln!(writer, "connected").unwrap();
-    writer.flush().unwrap();
-    println!("sent connect message.");*/
 }
